@@ -61,7 +61,7 @@ Refer to page 4 of the [Kinect Fusion research paper](https://www.microsoft.com/
 
 + At time k, raw depth map R<sub>k</sub>(u) at each image pixel u= (u,v)<sup>T</sup>
 + Get p<sub>k</sub>= R<sub>k</sub>(u)K<sup>-1</sup> (Metric point measurement in sensor frame k)
-+ Apply [bilteral filter] to obtain discontinuity preserved depth map with noise reduction D<sub>k</sub>(u). (Equation 2). 
++ Apply [bilteral filter](https://en.wikipedia.org/wiki/Bilateral_filter) to obtain discontinuity preserved depth map with noise reduction D<sub>k</sub>(u). (Equation 2). 
 + Back-project filtered depth values to sensors frame of reference k which yields vertex map V<sub>k</sub> where V<sub>k</sub> = D<sub>k</sub>(u)K<sup>-1</sup>. 
 + Find normal vectors using cross product with neighboring map vertices. (Equation 4).
 + Vertex validity masks which put value of 0 if vertex is missing. 
@@ -71,6 +71,7 @@ Refer to page 4 of the [Kinect Fusion research paper](https://www.microsoft.com/
 3. **Mapping as a surface reconstruction**
 
 + Averaging the SDFs of multiple point clouds aligned to the global frame gives us global surface fusion. 
++ Discretisation stored in GPU memory. Assume bijective mapping between voxel and continuous TSDF
 
 ## Experiments 
 
