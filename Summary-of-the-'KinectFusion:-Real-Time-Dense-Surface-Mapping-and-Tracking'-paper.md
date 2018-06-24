@@ -52,6 +52,25 @@ Steps involved in the method:
 
 Refer to page 4 of the [Kinect Fusion research paper](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ismar2011.pdf) for block diagram of the process. 
 
+1. **Preliminaries**
+
++ Use constant camera calibration matrix K to transform from sensor plane -> image pixels. Transform point from local frame k to global frame g using SE<sub>3</sub> 6DOF rigid body transformation matrix.
++ q= f(p)  includes perspective projections after dehomogenisation. 
+
+2. **Surface Measurements**
+
++ At time k, raw depth map R<sub>k</sub>(u) at each image pixel u= (u,v)<sup>T</sup>
++ Get p<sub>k</sub>= R<sub>k</sub>(u)K<sup>-1</sup> (Metric point measurement in sensor frame k)
++ Apply [bilteral filter] to obtain discontinuity preserved depth map with noise reduction D<sub>k</sub>(u). (Equation 2). 
++ Back-project filtered depth values to sensors frame of reference k which yields vertex map V<sub>k</sub> where V<sub>k</sub> = D<sub>k</sub>(u)K<sup>-1</sup>. 
++ Find normal vectors using cross product with neighboring map vertices. (Equation 4).
++ Vertex validity masks which put value of 0 if vertex is missing. 
++ Vertex and normal may pyramid- Bottom= Original bilateral filtered depth pyramid. 
++ Map vertex frame (using full homogenous transformation T) and normal vectors (using rotational transformation) frame into global frame. 
+
+3. **Mapping as a surface reconstruction**
+
++ Averaging the SDFs of multiple point clouds aligned to the global frame gives us global surface fusion. 
 
 ## Experiments 
 
