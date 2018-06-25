@@ -72,10 +72,53 @@ Refer to page 4 of the [Kinect Fusion research paper](https://www.microsoft.com/
 
 + Averaging the SDFs of multiple point clouds aligned to the global frame gives us global surface fusion. 
 + Discretisation stored in GPU memory. Assume bijective mapping between voxel and continuous TSDF
++ Store two values at each TSDF location (current truncated signal F<sub>k</sub>(p) and weight vector W<sub>k</sub>(p)).
++ Truncate uncertainity of depth value such that it lies between -+ mu. Non-visible points above that value are ignored. SDF depicts region of uncertainity only where the measurement exists. 
++Fusion is by taking weighted average of all TSDFs computed for each depth map. (= denoising the global from all the noisy TSDF measurements)
+
+4. **Surface predicition from ray casting the TSDF**
+
++ Compute a dense surface reconstruction by rendering the surface encoded in zero level. 
++ Surface prediction stored as a normal map and as a vertex map in reference to frame k. 
++ **This much to be figured out in this part**
+
+5. *Sensor pose estimation**
+
++ Instead of using feature selection, a fast projection data asociation approach is taken up as very less motion is assumed from one frame to another. 
++ Track the current sensor frame by aligning a live surface measurement(V<sub>k</sub>,N<sub>k</sub>) against prediction from previous frame (V<sub>k-1</sub>,N<sub>k-1</sub>).
++ Relocalisation is required if the tracking has been lost. Interactive methods provided to users to get the tracking and mapping back on track. 
 
 ## Experiments 
 
+1. **Metrically consistent reconstruction**
+
+Steps taken up can be summarised as follows:
+
++ Fuse N TSDF franes using snesor pose estimates from frame to frame ICP, Frames 1.. L ,L<N passed through mapping and tracking pipeline for incomplete loop closure, Frames 1.. N passed through tracking and mapping for complete loop closure. Repeatedly pass Frames 1.. N for M= 4 loops. 
+
+2. **Processing Times**
+
++ Reconstruction increases with time steps. 
+
+3. **Observations and Failure Modes**
+
++ Uses only depth data, so it is robust under a wide variety of working conditions. 
++ Fails if there is a large planar scene which fills most of the planar view. 
 
 ## Geometry Aware AR 
 
++ Simulation of virtual balls being put up in the environment (Lots of possibilities in the area of AR)
+
 ## Conclusion 
+
++ Always up to date fusion representation by using TSDF.
++ Accurate and robust tracking of camera pose by aliging depth points with complete model.
++ Parallel algorithms for tracking and mapping. 
+
+## Challenges
+
++ Large building not possible because of memory requirements and because of drift which will lead to misaligned point clouds -> Could be covered up by using KinectFusion with sub-mapping framework which could add sparsity bys using an adaptive grid representation. Techniques based on Octrees could help in getting better information.
+
+## Possibilities
+
++ Automatic semantic segmentation which could lead to adaption of reconstruction quality for specific objects or tasks. 
