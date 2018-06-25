@@ -2,7 +2,7 @@ Notes made while reading the [Kinect Fusion research paper](https://www.microsof
 
 ## Abstract 
 
-* **Task**: Real-time mapping of indoor scene -> provide a single global [implicit surface](http://paulbourke.net/geometry/implicitsurf/) model of the scene in real time.
+* **Task**: Real-time mapping of an indoor scene -> provide a single global [implicit surface](http://paulbourke.net/geometry/implicitsurf/) model of the scene in real time.
 * Current sensor pose obtained by tracking current depth frame relative to global surface model using the [ICP algorithm](https://en.wikipedia.org/wiki/Iterative_closest_point). 
 * Showcase advantage of tracking against the full model instead of tracking in a frame-to-frame manner. 
 
@@ -15,7 +15,7 @@ Notes made while reading the [Kinect Fusion research paper](https://www.microsof
 **Kinect Fusion**: 
 1. Tracks 6-DOF camera pose using all live data available (not a feature-based subset).
 2. Integrate depth measurements directly into the global dense volumetric model (Model changes dynamically with a change in the view). 
-3. GPU for high speed tracking and volumetric reconstruction. 
+3. GPU for high-speed tracking and volumetric reconstruction. 
 
 ## Background 
 
@@ -24,38 +24,38 @@ Notes made while reading the [Kinect Fusion research paper](https://www.microsof
     2. Motion blur -> Loss of data 
 
 2. **Drift-Free SLAM for AR: Review of related SLAM literature**
-    1. SFM -> Had tracked camera motion incrementally/ accumulated drift / Needed offline optimisation. 
+    1. SFM -> Had tracked camera motion incrementally/ accumulated drift / Needed offline optimization. 
     2. Monocular cameras -> High computational cost. 
-    3. More advantageous to do tracking assuming current scene model is accurate and mapping using global optimisation (as in PTAM). 
+    3. More advantageous to do tracking assuming current scene model is accurate and mapping using global optimization (as in PTAM). 
 
 3. **Dense Tracking and Mapping by Scan alignment** 
-    1. Use of active depth sensors to align multiple scene by minimising distance measures between scans instead of feature extraction and matching.
+    1. Use of active depth sensors to align multiple scenes by minimizing distance measures between scans instead of feature extraction and matching.
     2. Used majorly in 6DOF Scan alignment and surface reconstruction. 
-    3. **ICP**- Data alignment as a nonlinear optimisation problem. Correspondence between scans are approximated using the closest pairs of points found in the previous iteration. Allows faster convergence. 
+    3. **ICP**- Data alignment as a nonlinear optimization problem. Correspondence between scans is approximated using the closest pairs of points found in the previous iteration. Allows faster convergence. 
 
 4. **Dense Scene Representations (How to represent the 3-D data)** 
-    1. Occupancy mapping- Space represented using grid of cells which have an associated probability of occupancy(whether that block is filled or not).
+    1. Occupancy mapping- Space represented using a grid of cells which have an associated probability of occupancy(whether that block is filled or not).
     2. Signed Distance function (SDF)- Surface = zeros, +ve values (increase with distance from surface), -ve values (decrease with distance from surface). Truncated Signed distance function (TSDF) is used to prevent surfaces interfering with each other (in cases of occlusions). Use L1 norm of TSDF data for high-precision maps. 
     3. Easier to access data from TSDF for surfaces as compared to occupancy mapping approaches. 
-    4. Use raycasting to extact connected services only in the desired view frustum. 
+    4. Use raycasting to extract connected services only in the desired view frustum. 
 
 5. **Dense SLAM with Active Depth Sensing**
-    1. Main focus of Kinect Fusion is the ability to fuse larger scenes with faster camera motion. 
+    1. The main focus of Kinect Fusion is the ability to fuse larger scenes with faster camera motion. 
 
 ## Method 
 
 Steps involved in the method:
 + **Surface Measurement**- Generate dense vertex map and normal map pyramid from raw depth. 
-+ **Surface reconstruction update**- Global scene fusion process, given pose of a new sensor frame, find surface measurement and integrate it into scene using TSDF representation. 
-+ **Surface Prediction**- Close loop between mapping and localization by tracking depth frame against globally fused model -> Raycasting the SDF into estimated frame to provide surface prediction against which the live depth map is aligned. 
-+ **Sensor Pose estimation**- Sensor tracking using ICP between predicted surface and current sensor measurement. 
++ **Surface reconstruction update**- Global scene fusion process, given pose of a new sensor frame, find surface measurement and integrate it into the scene using TSDF representation. 
++ **Surface Prediction**- Close the loop between mapping and localization by tracking depth frame against globally fused model -> Raycasting the SDF into the estimated frame to provide surface prediction against which the live depth map is aligned. 
++ **Sensor Pose estimation**- Sensor tracking using ICP between the predicted surface and current sensor measurement. 
 
-Refer to page 4 of the [Kinect Fusion research paper](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ismar2011.pdf) for block diagram of the process. 
+Refer to page 4 of the [Kinect Fusion research paper](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ismar2011.pdf) for a block diagram of the process. 
 
 1. **Preliminaries**
 
-+ Use constant camera calibration matrix K to transform from sensor plane -> image pixels. Transform point from local frame k to global frame g using SE<sub>3</sub> 6DOF rigid body transformation matrix.
-+ q= f(p)  includes perspective projections after dehomogenisation. 
++ Use constant camera calibration matrix K to transform from sensor plane -> image pixels. Transform a point from local frame k to global frame g using SE<sub>3</sub> 6DOF rigid body transformation matrix.
++ q= f(p)  includes perspective projections after homogenisation. 
 
 2. **Surface Measurements**
 
@@ -71,12 +71,12 @@ Refer to page 4 of the [Kinect Fusion research paper](https://www.microsoft.com/
 3. **Mapping as a surface reconstruction**
 
 + Averaging the SDFs of multiple point clouds aligned to the global frame gives us global surface fusion. 
-+ Discretisation stored in GPU memory. Assume bijective mapping between voxel and continuous TSDF
++ Discretisation stored in GPU memory. Assume bijective mapping between the voxel and continuous TSDF.
 + Store two values at each TSDF location (current truncated signal F<sub>k</sub>(p) and weight vector W<sub>k</sub>(p)).
-+ Truncate uncertainity of depth value such that it lies between -+ mu. Non-visible points above that value are ignored. SDF depicts region of uncertainity only where the measurement exists. 
-+Fusion is by taking weighted average of all TSDFs computed for each depth map. (= denoising the global from all the noisy TSDF measurements)
++ Truncate uncertainty of depth value such that it lies between -+ mu. Non-visible points above that value are ignored. SDF depicts the region of uncertainty only where the measurement exists. 
++Fusion is by taking a weighted average of all TSDFs computed for each depth map. (= denoising the global from all the noisy TSDF measurements)
 
-4. **Surface predicition from ray casting the TSDF**
+4. **Surface prediction from ray casting the TSDF**
 
 + Compute a dense surface reconstruction by rendering the surface encoded in zero level. 
 + Surface prediction stored as a normal map and as a vertex map in reference to frame k. 
@@ -84,7 +84,7 @@ Refer to page 4 of the [Kinect Fusion research paper](https://www.microsoft.com/
 
 5. *Sensor pose estimation**
 
-+ Instead of using feature selection, a fast projection data asociation approach is taken up as very less motion is assumed from one frame to another. 
++ Instead of using feature selection, a fast projection data association approach is taken up as very less motion is assumed from one frame to another. 
 + Track the current sensor frame by aligning a live surface measurement(V<sub>k</sub>,N<sub>k</sub>) against prediction from previous frame (V<sub>k-1</sub>,N<sub>k-1</sub>).
 + Relocalisation is required if the tracking has been lost. Interactive methods provided to users to get the tracking and mapping back on track. 
 
@@ -94,7 +94,7 @@ Refer to page 4 of the [Kinect Fusion research paper](https://www.microsoft.com/
 
 Steps taken up can be summarised as follows:
 
-+ Fuse N TSDF franes using snesor pose estimates from frame to frame ICP, Frames 1.. L ,L<N passed through mapping and tracking pipeline for incomplete loop closure, Frames 1.. N passed through tracking and mapping for complete loop closure. Repeatedly pass Frames 1.. N for M= 4 loops. 
++ Fuse N TSDF frames using sensor pose estimates from frame to frame ICP, Frames 1.. L, L<N passed through mapping and tracking pipeline for incomplete loop closure, Frames 1.. N passed through tracking and mapping for complete loop closure. Repeatedly pass Frames 1.. N for M= 4 loops. 
 
 2. **Processing Times**
 
@@ -112,13 +112,13 @@ Steps taken up can be summarised as follows:
 ## Conclusion 
 
 + Always up to date fusion representation by using TSDF.
-+ Accurate and robust tracking of camera pose by aliging depth points with complete model.
++ Accurate and robust tracking of camera pose by aligning depth points with the complete model.
 + Parallel algorithms for tracking and mapping. 
 
 ## Challenges
 
-+ Large building not possible because of memory requirements and because of drift which will lead to misaligned point clouds -> Could be covered up by using KinectFusion with sub-mapping framework which could add sparsity bys using an adaptive grid representation. Techniques based on Octrees could help in getting better information.
++ Large building not possible because of memory requirements and because of drift which will lead to misaligned point clouds -> Could be covered up by using KinectFusion with a sub-mapping framework which could add sparsity by using an adaptive grid representation. Techniques based on Octrees could help in getting better information.
 
 ## Possibilities
 
-+ Automatic semantic segmentation which could lead to adaption of reconstruction quality for specific objects or tasks. 
++ Automatic semantic segmentation which could lead to the adaption of reconstruction quality for specific objects or tasks. 
